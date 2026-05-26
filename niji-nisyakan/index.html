@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URURIA JAPAN 二次代理店契約書 一括生成システム</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: #1a1a2e;
+      color: white;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 54px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header h1 { font-size: 15px; font-weight: 700; }
+    .header-right { display: flex; gap: 10px; align-items: center; }
+    .header-right span { font-size: 13px; color: #aaa; }
+
+    .btn {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary { background: #0d9488; color: white; }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-secondary { background: rgba(255,255,255,0.15); color: white; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.25); }
+
+    /* Plan toggle */
+    .plan-toggle { display: flex; gap: 0; border-radius: 10px; overflow: hidden; border: 2px solid #0d9488; margin: 0 auto 24px; width: fit-content; }
+    .plan-toggle button { padding: 10px 28px; border: none; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; background: white; color: #0d9488; transition: all 0.2s; }
+    .plan-toggle button.active { background: #0d9488; color: white; }
+    .plan-toggle button:hover:not(.active) { background: #f0fdfa; }
+    .plan-label { background: #ccfbf1; color: #0f766e; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+
+    /* ===== Upload Screen ===== */
+    #upload-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 54px);
+      padding: 40px 20px;
+    }
+
+    .upload-card {
+      background: white;
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 560px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+      text-align: center;
+    }
+    .upload-card .icon { font-size: 48px; margin-bottom: 16px; }
+    .upload-card h2 { font-size: 20px; color: #1a1a2e; margin-bottom: 8px; }
+    .upload-card p { color: #666; font-size: 14px; line-height: 1.7; margin-bottom: 24px; }
+
+    .drop-zone {
+      border: 2px dashed #99e6df;
+      border-radius: 12px;
+      padding: 32px;
+      background: #f0fdfa;
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #0d9488;
+      background: #ccfbf1;
+    }
+    .drop-zone p { color: #888; font-size: 13px; margin: 0; }
+    .drop-zone p strong { color: #0d9488; }
+    #file-input { display: none; }
+
+    .btn-upload {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #0d9488;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: background 0.2s;
+    }
+    .btn-upload:hover { background: #0f766e; }
+
+    .btn-template {
+      display: inline-block;
+      padding: 10px 24px;
+      background: transparent;
+      color: #0d9488;
+      border: 2px solid #0d9488;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-left: 10px;
+    }
+    .btn-template:hover { background: #f0fdfa; }
+
+    .format-hint {
+      background: #f8f8f8;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-top: 20px;
+      text-align: left;
+    }
+    .format-hint h3 { font-size: 12px; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+    .format-hint code {
+      font-size: 11px;
+      color: #444;
+      font-family: monospace;
+      line-height: 1.8;
+      display: block;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* ===== Preview Screen ===== */
+    #preview-screen { display: none; }
+
+    .preview-header {
+      background: #f0f2f5;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #ddd;
+    }
+    .count-badge {
+      background: #0d9488;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .preview-hint { font-size: 13px; color: #666; }
+
+    #contracts-area { padding: 24px; background: #ddd; }
+
+    /* ===== Contract Styles ===== */
+    .contract-wrapper {
+      margin-bottom: 32px;
+    }
+    .contract-label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .contract {
+      background: white;
+      width: 210mm;
+      margin: 0 auto;
+      padding: 20mm 18mm 22mm;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      font-family: 'MS Mincho', 'ＭＳ 明朝', 'Hiragino Mincho ProN', 'HiraMinProN-W3', 'Yu Mincho', serif;
+      font-size: 10pt;
+      line-height: 1.95;
+      color: #000;
+    }
+
+    .contract-title { text-align: center; margin-bottom: 20pt; line-height: 1.6; }
+    .contract-title .t1 { font-size: 13.5pt; font-weight: bold; display: block; }
+    .contract-title .t2 { font-size: 13.5pt; font-weight: bold; display: block; }
+
+    .preamble { margin-bottom: 16pt; text-align: justify; }
+
+    .article { margin-bottom: 13pt; }
+    .article-header { font-weight: bold; }
+    .article p { text-align: justify; }
+    .article p + p { margin-top: 0; }
+
+    .sub-items { margin-left: 1em; }
+    .sub-item { padding-left: 2.5em; text-indent: -2.5em; }
+    .sub-sub-item { padding-left: 1em; text-indent: -1em; margin-left: 3em; }
+
+    .hr-line { border: none; border-top: 1px solid #000; margin: 18pt 0; }
+
+    .signature-section { margin-top: 14pt; }
+    .sig-date { margin-bottom: 18pt; }
+    .party-block { margin-bottom: 18pt; }
+
+    /* ===== Print ===== */
+    @media print {
+      body { background: white; }
+      .header { display: none !important; }
+      #upload-screen { display: none !important; }
+      .preview-header { display: none !important; }
+      #contracts-area { padding: 0; background: white; }
+      .contract-wrapper { margin-bottom: 0; }
+      .contract-label { display: none; }
+      .contract {
+        width: 100%;
+        margin: 0;
+        padding: 14mm 14mm 14mm;
+        box-shadow: none;
+        page-break-after: always;
+      }
+      .contract:last-child { page-break-after: avoid; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header" id="main-header">
+  <h1>URURIA JAPAN　二次代理店契約書 一括生成システム</h1>
+  <div class="header-right" id="header-actions" style="display:none">
+    <span id="header-count"></span>
+    <button class="btn btn-secondary" onclick="resetUpload()">別のCSVを読み込む</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨　全件PDF印刷・保存</button>
+  </div>
+</div>
+
+<!-- Upload Screen -->
+<div id="upload-screen">
+  <div class="upload-card">
+    <div class="icon">📄</div>
+    <h2>CSVファイルをアップロード</h2>
+    <p>代理店の情報をCSVファイルにまとめてアップロードすると、<br>全件分の契約書を一括でPDF出力できます。</p>
+    <p style="font-size:13px;color:#555;margin-bottom:10px;font-weight:600;">初回一括購入金額プランを選択</p>
+    <div class="plan-toggle">
+      <button id="btn-200" class="active" onclick="setAmount(200)">200万円プラン</button>
+      <button id="btn-320" onclick="setAmount(320)">320万円プラン</button>
+    </div>
+
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <p>ここにCSVファイルをドラッグ＆ドロップ<br>または <strong>クリックしてファイルを選択</strong></p>
+    </div>
+    <input type="file" id="file-input" accept=".csv">
+
+    <div>
+      <button class="btn-upload" onclick="document.getElementById('file-input').click()">CSVを選択してアップロード</button>
+      <button class="btn-template" onclick="downloadTemplate()">テンプレートCSVをダウンロード</button>
+    </div>
+
+    <div class="format-hint">
+      <h3>CSVのフォーマット（1行目はヘッダー）</h3>
+      <code>名称,代表者名,郵便番号,住所,建物名,電話番号,契約日
+株式会社KANAU,室原 優輝,860-0848,熊本県熊本市中央区南坪井町5-27,ロマージュ上通り並木坂503,090-1871-5879,2026-05-20
+〇〇サロン,山田 花子,100-0001,東京都千代田区〇〇1-2-3,,03-0000-0000,2026-06-01
+田中 美咲,田中 美咲,530-0001,大阪府大阪市北区〇〇2-3-4,,090-0000-0000,2026-07-01</code>
+      <p style="font-size:11px;color:#999;margin-top:8px">※ 名称は会社名・屋号・個人名など何でもOK。建物名は空欄でもOK。契約日はYYYY-MM-DD形式。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Screen -->
+<div id="preview-screen">
+  <div class="preview-header">
+    <span class="count-badge" id="preview-count-badge">0件</span>
+    <span class="plan-label" id="preview-plan-label">200万円プラン</span>
+    <span class="preview-hint">右上の「全件PDF印刷・保存」ボタンで一括出力できます。印刷ダイアログで「PDFとして保存」を選択してください。</span>
+  </div>
+  <div id="contracts-area"></div>
+</div>
+
+<script>
+  // ===== Plan Toggle =====
+  let planAmount = 200;
+  function setAmount(n) {
+    planAmount = n;
+    document.getElementById('btn-200').classList.toggle('active', n === 200);
+    document.getElementById('btn-320').classList.toggle('active', n === 320);
+    document.getElementById('preview-plan-label').textContent = n + '万円プラン';
+    const area = document.getElementById('contracts-area');
+    if (area.children.length > 0) {
+      const rows = window._loadedRows || [];
+      if (rows.length) renderContracts(rows);
+    }
+  }
+
+  // ===== CSV Template =====
+  function downloadTemplate() {
+    const header = '名称,代表者名,郵便番号,住所,建物名,電話番号,契約日';
+    const row1 = '株式会社KANAU,室原 優輝,860-0848,熊本県熊本市中央区南坪井町5-27,ロマージュ上通り並木坂503,090-1871-5879,2026-05-20';
+    const row2 = '〇〇サロン,山田 花子,100-0001,東京都千代田区〇〇1-2-3,,03-0000-0000,2026-06-01';
+    const csv = '﻿' + [header, row1, row2].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '二次代理店情報テンプレート.csv';
+    a.click();
+  }
+
+  // ===== File Handling =====
+  const fileInput = document.getElementById('file-input');
+  const dropZone = document.getElementById('drop-zone');
+
+  fileInput.addEventListener('change', e => {
+    if (e.target.files[0]) loadFile(e.target.files[0]);
+  });
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
+
+  function loadFile(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      let text;
+      const buf = e.target.result;
+      const utf8 = new TextDecoder('utf-8').decode(buf);
+      if (!utf8.includes('�')) {
+        text = utf8.replace(/^﻿/, '');
+      } else {
+        text = new TextDecoder('shift-jis').decode(buf);
+      }
+      const rows = parseCSV(text);
+      if (rows.length === 0) {
+        alert('CSVのデータが読み込めませんでした。フォーマットを確認してください。');
+        return;
+      }
+      renderContracts(rows);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // ===== CSV Parser =====
+  function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) return [];
+    const headers = parseRow(lines[0]);
+    return lines.slice(1).map(line => {
+      const vals = parseRow(line);
+      const obj = {};
+      headers.forEach((h, i) => { obj[h.trim()] = (vals[i] || '').trim(); });
+      return obj;
+    }).filter(row => row['名称']);
+  }
+
+  function parseRow(line) {
+    const result = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') { inQ = !inQ; }
+      else if (line[i] === ',' && !inQ) { result.push(cur); cur = ''; }
+      else { cur += line[i]; }
+    }
+    result.push(cur);
+    return result;
+  }
+
+  // ===== Wareki =====
+  function toWareki(dateStr) {
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length < 3) return null;
+    const [y, m, d] = parts;
+    if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+    let era, yr;
+    if (y > 2019 || (y === 2019 && m >= 5)) { era = '令和'; yr = y - 2018; }
+    else if (y > 1989 || (y === 1989 && (m > 1 || d >= 8))) { era = '平成'; yr = y - 1988; }
+    else { era = '昭和'; yr = y - 1925; }
+    return { era, year: yr, month: m, day: d };
+  }
+  const fmt = w => `${w.era}${w.year}年${w.month}月${w.day}日`;
+  const fmtSig = w => `令和　${w.year}年　　${w.month}月　${w.day}日`;
+  const addYear = w => ({ ...w, year: w.year + 1 });
+
+  // ===== Render =====
+  function renderContracts(rows) {
+    window._loadedRows = rows;
+    const area = document.getElementById('contracts-area');
+    area.innerHTML = '';
+
+    rows.forEach((row, i) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'contract-wrapper';
+      wrapper.innerHTML = `
+        <div class="contract-label">${i + 1}件目：${row['名称'] || '（名称未入力）'}</div>
+        <div class="contract">${buildContractHTML(row)}</div>
+      `;
+      area.appendChild(wrapper);
+    });
+
+    document.getElementById('upload-screen').style.display = 'none';
+    document.getElementById('preview-screen').style.display = 'block';
+    document.getElementById('header-actions').style.display = 'flex';
+    document.getElementById('header-count').textContent = `${rows.length}件読み込み済み`;
+    document.getElementById('preview-count-badge').textContent = `${rows.length}件`;
+  }
+
+  function resetUpload() {
+    document.getElementById('upload-screen').style.display = 'flex';
+    document.getElementById('preview-screen').style.display = 'none';
+    document.getElementById('header-actions').style.display = 'none';
+    document.getElementById('contracts-area').innerHTML = '';
+    document.getElementById('file-input').value = '';
+  }
+
+  // ===== Contract HTML Builder =====
+  function buildContractHTML(row) {
+    const company = row['名称'] || '　　　　　　';
+    const rep     = row['代表者名'] || '　　　　　　';
+    const postal  = row['郵便番号'] || '　　　　　　';
+    const address = row['住所'] || '　　　　　　　　　　　　';
+    const building= row['建物名'] || '';
+    const phone   = row['電話番号'] || '　　　　　　';
+    const dateStr = row['契約日'] || '';
+
+    const w = dateStr ? toWareki(dateStr) : null;
+    const startDate = w ? fmt(w) : '　　　年　月　日';
+    const endDate   = w ? fmt(addYear(w)) : '　　　年　月　日';
+    const signDate  = w ? fmtSig(w) : '令和　　年　　月　　日';
+    const buildingLine = building ? `<p>　　　${esc(building)}</p>` : '';
+
+    return `
+<div class="contract-title">
+  <span class="t1">株式会社URURIA JAPAN</span>
+  <span class="t2">二次代理店契約書</span>
+</div>
+
+<p class="preamble">
+  株式会社URURIA JAPAN（以下「甲」という。）と${esc(company)}（以下「乙」という。）は、甲の商品である別紙記載のURURIA JAPAN製品（以下「製品」という。）を、乙が甲の代理店として販売するにあたり、以下のとおり合意し、この契約（以下「本契約」という。）を締結する。
+</p>
+
+<div class="article">
+  <p class="article-header">第1条（代理店の指定）</p>
+  <p>1　甲は、乙に対し、製品を販売する代理権を付与し、甲の代理店として製品を第三者に販売することを委託（以下「委託業務」という。）し、乙はこれを受託する。</p>
+  <p>2　乙は、別紙「初回一括購入内訳」に基づき合計${planAmount}万円以上（税及び送料を除く）の製品を甲から購入し、甲に対して代金を一括で支払う。</p>
+  <p>3　乙は、甲の代理店として、製品及び本契約に関する細則を定める別紙「株式会社URURIA JAPAN代理店ルールブック」を理解し、そのルールを遵守することを約する。</p>
+  <p>4　乙は、別紙「代理店申込書」に虚偽のない情報を登録することを約する。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第2条（販売の方法）</p>
+  <p>1　甲は、乙が甲の代理店であるとの名称の使用を許可し、これに必要な商標等の知的財産権の利用を許可する。</p>
+  <p>2　乙は、甲の代理店であることを表示したうえ、本契約に基づき、製品を第三者（以下「導入店」という。）に販売する。</p>
+  <p>3　乙は、前項に定めるほか、製品を導入店に販売するに当たり、甲から販売方法、説明すべき内容、契約締結方法等の指示があったときは、これを遵守する。</p>
+  <p>4　乙は、甲の代理店として販売業務を行うことから、販売担当者に対して甲の指定する研修を受けさせなくてはならない。</p>
+  <p>5　甲は、製品の仕様、指定部品をその裁量で決定することができる。</p>
+  <p>6　製品の導入店への販売価格は、甲が定める定価とする。</p>
+  <p>7　甲は、乙及び導入店間の売買契約締結時に甲の担当者を同席させることができ、乙はこれを拒否することができない。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第3条（通知義務）</p>
+  <p>1　乙は、販売予定者と製品について売買契約を締結する際は、事前に甲へ通知する。</p>
+  <p>2　乙は、前項に定める通知がされなかったことにより甲に損害を与えた場合には、その損害を賠償する義務を負う。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第4条（販売代金の回収）</p>
+  <p>乙が買主に販売した製品の代金（以下「販売代金」という。）は、乙がこれを請求し、受領する。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第5条（費用）</p>
+  <p>委託業務に要する交通費、通信費その他一切の費用は、乙の負担とする。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第6条（乙の説明義務）</p>
+  <p>1　乙は、甲が本契約に関する一切の事項について説明を求めたときは、これを説明しなくてはならない。</p>
+  <p>2　乙は、甲の求めがあるときは、信用状況について書面をもって説明しなくてはならない。</p>
+  <p>3　本条の規定は、本契約終了後も引き続き効力を有する。ただし2項については、特に甲に説明を求める必要性が認められるときに限る。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第7条（第三者との関係について）</p>
+  <p>1　乙は、第三者から本契約に関連（販売代理、代理店指定、名称使用、知的財産権の使用、販売後の使用状況等をすべて含む）する問い合わせ、クレーム等を受けたときは、直ちに甲にこれを通知し、対策について協議する。</p>
+  <p>2　乙は、甲と協議して決定した方針について協力して対処する。</p>
+  <p>3　乙は、甲の社会的信用、製品のブランドを維持していかなくてはならない。</p>
+  <p>4　本条の規定は、本契約終了後も引き続き効力を有する。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第8条（解除）</p>
+  <p>1　甲は、乙が合理的な理由なく別紙「株式会社URURIA JAPAN代理店ルールブック」及び本契約に違反したときは、本契約を解除することができる。ただし、甲は乙に対して、事情に応じた一定期間の猶予を与えることができる。</p>
+  <p>2　前項のほか、甲及び乙は、相手方が次条各号の事由のいずれかに該当した場合には、何らの催告を要することなく、本契約の解除をすることができる。</p>
+  <div class="sub-items">
+    <p class="sub-item">（1）本契約に定める義務に違反し、相手方から相当な期間を定めて是正の催告を受けたにもかかわらず、当該期間内に是正されなかったとき</p>
+    <p class="sub-item">（2）差押え、仮差押え、仮処分、滞納処分を受けたとき</p>
+    <p class="sub-item">（3）破産、特別清算、会社更生、民事再生の申立てがあったとき</p>
+    <p class="sub-item">（4）支払停止又は支払不能となったとき</p>
+    <p class="sub-item">（5）銀行取引停止処分を受けたとき</p>
+    <p class="sub-item">（6）監督官庁から営業停止を命じられたとき</p>
+    <p class="sub-item">（7）主要な株主・取締役の変更、事業譲渡・合併・会社分割等の組織再編その他の会社の支配に重要な影響を及ぼす事実が生じたとき</p>
+    <p class="sub-item">（8）解散したとき</p>
+    <p class="sub-item">（9）その他前各号に準ずる事由が生じたとき</p>
+  </div>
+  <p>3　前項の場合、乙は、甲が被った損害の一切を賠償するものとする。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第9条（秘密保持）</p>
+  <p>1　甲及び乙は、本契約の存在及び内容、並びに本契約の締結及び履行に関連して知り得た相手方の技術上又は営業上の情報（以下、併せて「秘密情報」という。）を、次項に定める場合を除き、相手方の承諾を得ない限り、第三者に開示し若しくは漏洩し、又は本契約の目的以外に使用してはならない。ただし、以下の各号のいずれかに該当する情報は、秘密情報に含まれないものとする。</p>
+  <div class="sub-items">
+    <p class="sub-item">（1）開示を受けた時に既に保有していた情報</p>
+    <p class="sub-item">（2）開示を受けた後、秘密保持義務を負うことなく第三者から正当に入手した情報</p>
+    <p class="sub-item">（3）開示を受けた後、相手方から開示を受けた情報に関係なく独自に取得し、又は創出した情報</p>
+    <p class="sub-item">（4）開示を受けた時に既に公知であった情報</p>
+    <p class="sub-item">（5）開示を受けた後、自己の責めに帰し得ない事由により公知となった情報</p>
+  </div>
+  <p>2　前項の規定は、以下の各号のいずれかに該当する場合には、適用しない。</p>
+  <div class="sub-items">
+    <p class="sub-item">（1）情報を受領した者が、自己若しくは関係会社の役職員又は弁護士、会計士、税理士等法律に基づき守秘義務を負う者に対して、自己と同様の義務を負わせることを条件に、必要最小限の範囲で秘密情報を開示する場合</p>
+    <p class="sub-item">（2）適用のある法令等又は金融商品取引所規則の定めに従って開示する場合</p>
+    <p class="sub-item">（3）裁判所、行政機関又はその他の政府機関の命令又は要求に基づいて秘密情報を開示する場合</p>
+  </div>
+  <p>3　甲又は乙は、前項第2号又は第3号の規定に基づき秘密情報の開示を義務付けられた場合には、事前に相手方に通知し、開示につき可能な限り相手方の指示に従うものとする。</p>
+  <p>4　本条に定める義務は本契約の終了後も存続するものとする。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第10条（個人情報の保護）</p>
+  <p>甲および乙は、本契約の遂行に際して相手方より受領した個人情報（個人情報の保護に関する法律（平成15年法律第57号）第2条第1項に定義される個人情報をいう。）を取り扱う場合には、個人情報の保護に関する法律及び本契約の定めを遵守し、本件業務の目的以外に、加工、利用、複写又は複製してはならず、これを取り扱ってはならないものとする。また、甲および乙は、法令で定める場合を除き、第三者に対して個人情報を提供してはならないものとする。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第11条（契約の有効期間）</p>
+  <p>1　本契約の有効期間は、${startDate}から${endDate}までの1年間とする。</p>
+  <p>2　前項の定めにかかわらず、期間満了の3か月前までに、甲又は乙から何らの意思表示がない場合、本契約は、同一の条件でさらに1年間更新されるものとし、その後も同様とする。</p>
+  <p>3　本契約終了後も、引き続きその効力を有する旨の記載のある規定は引き続き効力を有する。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第12条（本契約終了後の製品の扱い）</p>
+  <p>乙は、本契約終了後、第2条1項の権利を当然に喪失する。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第13条（反社会的勢力との取引排除）</p>
+  <p>1　甲及び乙は、それぞれ相手方に対し、次の各号の事項を確約する。</p>
+  <div class="sub-items">
+    <p class="sub-item">（1）自らが、暴力団、暴力団員、暴力団員でなくなった時から5年を経過しない者、暴力団準構成員、暴力団関係企業、総会屋、社会運動等標ぼうゴロ、特殊知能暴力集団その他これらに準ずる者（以下総称して「反社会的勢力」という）ではないこと。</p>
+    <p class="sub-item">（2）反社会的勢力と次の関係を有していないこと。</p>
+    <p class="sub-sub-item">ア　自ら若しくは第三者の不正の利益を図る目的、又は第三者に損害を与える目的をもって反社会的勢力を利用していると認められる関係</p>
+    <p class="sub-sub-item">イ　反社会的勢力に対して資金等を提供し、又は便宜を供与するなど反社会的勢力の維持、運営に協力し、又は関与している関係</p>
+    <p class="sub-item">（3）自らの役員（取締役、執行役、執行役員、監査役、相談役、会長その他、名称の如何を問わず、経営に実質的に関与している者をいう）が反社会的勢力ではないこと、及び反社会的勢力と社会的に非難されるべき関係を有していないこと。</p>
+    <p class="sub-item">（4）反社会的勢力に自己の名義を使用させ、本契約を締結するものではないこと。</p>
+    <p class="sub-item">（5）自ら又は第三者を利用して本契約に関して次の行為をしないこと。</p>
+    <p class="sub-sub-item">ア　暴力的な要求行為</p>
+    <p class="sub-sub-item">イ　法的な責任を超えた不当な要求行為</p>
+    <p class="sub-sub-item">ウ　取引に関して、脅迫的な言動をし、又は暴力を用いる行為</p>
+    <p class="sub-sub-item">エ　風説を流布し、偽計又は威力を用いて相手方の業務を妨害し、又は信用を毀損する行為</p>
+    <p class="sub-sub-item">オ　その他前各号に準ずる行為</p>
+  </div>
+  <p>2　甲又は乙の一方について、次のいずれかに該当した場合には、その相手方は、何らの催告を要せずして、本契約を解除することができる。</p>
+  <div class="sub-items">
+    <p class="sub-item">（1）前項(1)ないし(3)の確約に反する表明をしたことが判明した場合</p>
+    <p class="sub-item">（2）前項(4)の確約に反し契約をしたことが判明した場合</p>
+    <p class="sub-item">（3）前項(5)の確約に反した行為をした場合</p>
+  </div>
+  <p>3　前項の規定により本契約が解除された場合には、解除された者は、その相手方に対し、相手方の被った損害を賠償するものとする。</p>
+  <p>4　第2項の規定により本契約が解除された場合には、解除された者は、解除により生じる損害について、その相手方に対し一切の請求を行わない。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第14条（合意管轄）</p>
+  <p>本契約に関する一切の紛争は、東京地方裁判所（あるいは東京簡易裁判所）をもって第一審の専属的合意管轄裁判所とする。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第15条（協議）</p>
+  <p>甲及び乙は、本契約に定めのない事項及び本契約に関する解釈上の疑義については、誠実に協議の上、解決するものとする。</p>
+</div>
+
+<div class="article">
+  <p class="article-header">第16条（電子契約）</p>
+  <p>1　甲及び乙は、本契約を電子契約サービスにより電磁的に締結することに合意する。</p>
+  <p>2　本契約は、書面によらず、電子契約サービス上で甲及び乙の双方が電子署名（電子署名及び認証業務に関する法律第2条第1項に定める電子署名をいう。）を行った時点をもって成立するものとする。</p>
+  <p>3　甲及び乙は、本契約に係る電磁的記録を本契約書の原本とし、その電磁的記録が、書面により作成し記名押印した契約書と同一の効力を有することを相互に確認する。</p>
+  <p>4　甲及び乙は、本契約に係る電磁的記録を、契約期間中及び契約終了後において、各自の責任において適切に保管・管理するものとする。</p>
+</div>
+
+<hr class="hr-line">
+<p>本契約の成立を証するため、本契約書の電磁的記録を作成し、甲及び乙は合意のうえ電子署名を行い、それぞれその電磁的記録を保管する。</p>
+
+<div class="signature-section">
+  <p class="sig-date">${signDate}</p>
+  <div class="party-block">
+    <p>甲　　京都府京都市中央区船屋町371</p>
+    <p>　　　グランシャリオ勝屋2階</p>
+    <p>　　　株式会社URURIA JAPAN　　代表取締役　髙橋　亜矢</p>
+    <p>　　　【電子署名】</p>
+  </div>
+  <div class="party-block">
+    <p>乙　　〒${esc(postal)}</p>
+    <p>　　　${esc(address)}</p>
+    ${buildingLine}
+    <p>　　　電話番号　${esc(phone)}</p>
+    <p>　　　${esc(company)}</p>
+    <p>　　　${esc(rep)}</p>
+    <p>　　　【電子署名】</p>
+  </div>
+</div>
+    `;
+  }
+
+  function esc(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URURIA JAPAN 代理店契約書 一括生成システム</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      background: #1a1a2e;
+      color: white;
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+    }
+    .header h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.03em; }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+    }
+    .lead {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .lead h2 { font-size: 26px; color: #1a1a2e; margin-bottom: 10px; }
+    .lead p { color: #666; font-size: 15px; line-height: 1.8; }
+    .cards {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 960px;
+      width: 100%;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 280px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s, box-shadow 0.2s;
+      border-top: 5px solid;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+    }
+    .card.ichiji { border-color: #6c3de0; }
+    .card.niji-ni { border-color: #0d9488; }
+    .card.niji-san { border-color: #2563c4; }
+    .card-icon { font-size: 36px; margin-bottom: 16px; }
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+    .ichiji .card-tag { background: #ede9ff; color: #6c3de0; }
+    .niji-ni .card-tag { background: #ccfbf1; color: #0d9488; }
+    .niji-san .card-tag { background: #dbeafe; color: #2563c4; }
+    .card h3 { font-size: 16px; color: #1a1a2e; margin-bottom: 8px; line-height: 1.5; }
+    .card p { font-size: 13px; color: #777; line-height: 1.7; }
+    .card-arrow {
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ichiji .card-arrow { color: #6c3de0; }
+    .niji-ni .card-arrow { color: #0d9488; }
+    .niji-san .card-arrow { color: #2563c4; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>URURIA JAPAN　代理店契約書 一括生成システム</h1>
+  </div>
+  <div class="main">
+    <div class="lead">
+      <h2>契約書の種類を選択してください</h2>
+      <p>CSVファイルをアップロードするだけで、全件分の契約書を一括PDF出力できます。</p>
+    </div>
+    <div class="cards">
+      <a href="./ichiji/" class="card ichiji">
+        <div class="card-icon">📄</div>
+        <div class="card-tag">2者間</div>
+        <h3>一次代理店<br>契約書</h3>
+        <p>甲（URURIA JAPAN）と乙（一次代理店）の2者間契約。500万円 / 650万円プラン対応。</p>
+        <div class="card-arrow">生成を開始 →</div>
+      </a>
+      <a href="./niji-nisyakan/" class="card niji-ni">
+        <div class="card-icon">📄</div>
+        <div class="card-tag">2者間</div>
+        <h3>二次代理店<br>契約書（二者間）</h3>
+        <p>甲（URURIA JAPAN）と乙（二次代理店）の2者間契約。200万円 / 320万円プラン対応。</p>
+        <div class="card-arrow">生成を開始 →</div>
+      </a>
+      <a href="./niji-sansyakan/" class="card niji-san">
+        <div class="card-icon">📄</div>
+        <div class="card-tag">3者間</div>
+        <h3>二次代理店<br>契約書（三者間）</h3>
+        <p>甲・乙（一次代理店）・丙（二次代理店）の3者間契約。200万円 / 320万円プラン対応。</p>
+        <div class="card-arrow">生成を開始 →</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
